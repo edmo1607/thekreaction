@@ -572,6 +572,12 @@ button {
   aspect-ratio: 16 / 9;
 }
 
+.reel--vertical {
+  aspect-ratio: 9 / 16;
+  max-height: 82vh;
+  margin-inline: auto;
+}
+
 /* Showreel is decorative: the player never gets the mouse, so its UI never appears */
 .reel--video iframe,
 .reel--video video {

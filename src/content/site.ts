@@ -11,6 +11,8 @@ export const CONTACT = {
 
 /** Hero showreel (Vimeo, YouTube or an .mp4 URL). VITE_SHOWREEL_URL overrides it. */
 export const SHOWREEL_URL = 'https://vimeo.com/1202612175'
+/** Vertical cut of the showreel, shown on phones (screens narrower than 768px). */
+export const SHOWREEL_MOBILE_URL = 'https://vimeo.com/1198640346'
 
 export function whatsappLink(message?: string): string {
   const base = `https://wa.me/${CONTACT.whatsapp}`
