@@ -1,24 +1,49 @@
-/** Turn a YouTube / Vimeo page URL into an embeddable player URL. Returns null for other hosts. */
-export function embedUrl(url: string | null | undefined): string | null {
+export interface EmbedOptions {
+  autoplay?: boolean
+  muted?: boolean
+  loop?: boolean
+}
+
+/**
+ * Turn a YouTube / Vimeo page URL into an embeddable player URL. Returns null for other hosts.
+ * Vimeo is asked for 1080p (honoured on Vimeo Plus/Pro and up; otherwise Vimeo picks).
+ * YouTube no longer lets embeds force a quality: it picks from player size and bandwidth.
+ */
+export function embedUrl(url: string | null | undefined, opts: EmbedOptions = {}): string | null {
   if (!url) return null
+  let u: URL
   try {
-    const u = new URL(url)
-    const host = u.hostname.replace(/^www\.|^m\./, '')
-    if (host === 'youtu.be') return `https://www.youtube.com/embed/${u.pathname.slice(1)}`
-    if (host === 'youtube.com') {
-      if (u.pathname.startsWith('/embed/')) return url
-      const shorts = u.pathname.match(/^\/shorts\/([^/]+)/)
-      if (shorts) return `https://www.youtube.com/embed/${shorts[1]}`
-      const v = u.searchParams.get('v')
-      if (v) return `https://www.youtube.com/embed/${v}`
-    }
-    if (host === 'vimeo.com') {
-      const id = u.pathname.split('/').filter(Boolean)[0]
-      if (id && /^\d+$/.test(id)) return `https://player.vimeo.com/video/${id}`
-    }
-    if (host === 'player.vimeo.com') return url
+    u = new URL(url.trim())
   } catch {
     return null
+  }
+  const host = u.hostname.replace(/^www\.|^m\./, '')
+
+  const ytId = youtubeId(url)
+  if (ytId) {
+    const q = new URLSearchParams({ rel: '0', playsinline: '1', modestbranding: '1' })
+    if (opts.autoplay) q.set('autoplay', '1')
+    if (opts.muted) q.set('mute', '1')
+    if (opts.loop) {
+      q.set('loop', '1')
+      q.set('playlist', ytId) // YouTube only loops a single video when it is its own playlist
+    }
+    return `https://www.youtube.com/embed/${ytId}?${q}`
+  }
+
+  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    // vimeo.com/123, vimeo.com/123/abcHASH (unlisted), player.vimeo.com/video/123?h=HASH
+    const parts = u.pathname.split('/').filter(Boolean)
+    const idIndex = parts.findIndex((p) => /^\d+$/.test(p))
+    if (idIndex === -1) return null
+    const id = parts[idIndex]
+    const hash = u.searchParams.get('h') ?? (host === 'vimeo.com' ? parts[idIndex + 1] : undefined)
+    const q = new URLSearchParams({ quality: '1080p', dnt: '1', title: '0', byline: '0', portrait: '0' })
+    if (hash && /^[a-f0-9]+$/i.test(hash)) q.set('h', hash)
+    if (opts.autoplay) q.set('autoplay', '1')
+    if (opts.muted) q.set('muted', '1')
+    if (opts.loop) q.set('loop', '1')
+    return `https://player.vimeo.com/video/${id}?${q}`
   }
   return null
 }

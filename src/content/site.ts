@@ -9,6 +9,9 @@ export const CONTACT = {
   youtube: 'https://www.youtube.com/@cgthek.reaction',
 }
 
+/** Hero showreel (Vimeo, YouTube or an .mp4 URL). VITE_SHOWREEL_URL overrides it. */
+export const SHOWREEL_URL = 'https://vimeo.com/1202612175'
+
 export function whatsappLink(message?: string): string {
   const base = `https://wa.me/${CONTACT.whatsapp}`
   return message ? `${base}?text=${encodeURIComponent(message)}` : base

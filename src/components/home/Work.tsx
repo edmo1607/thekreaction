@@ -140,7 +140,8 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
   const closeRef = useRef<HTMLButtonElement>(null)
   const clip = mediaUrl(project.video_path)
   const cover = mediaUrl(project.cover_path)
-  const embed = embedUrl(project.video_url)
+  const embed = embedUrl(project.video_url, { autoplay: true })
+  const vertical = !clip && isVerticalVideo(project.video_url)
 
   useEffect(() => {
     closeRef.current?.focus()
@@ -156,11 +157,11 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={onClose}>
-      <div className="modal__box" onClick={(e) => e.stopPropagation()}>
+      <div className={`modal__box${vertical ? ' modal__box--vertical' : ''}`} onClick={(e) => e.stopPropagation()}>
         <button ref={closeRef} type="button" className="icon-btn modal__close" aria-label="Close" onClick={onClose}>
           <Icon name="close" size={18} />
         </button>
-        <div className={`modal__media${!clip && isVerticalVideo(project.video_url) ? ' modal__media--vertical' : ''}`}>
+        <div className="modal__media">
           {clip ? (
             <video src={clip} poster={cover ?? undefined} controls autoPlay playsInline />
           ) : embed ? (
