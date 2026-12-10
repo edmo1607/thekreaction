@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase'
 import '../../styles/admin.css'
 
 export default function AdminLayout() {
-  const { session, isAdmin, loading } = useSession()
+  const { session, isAdmin, loading, error } = useSession()
   const location = useLocation()
 
   if (!supabase) {
@@ -26,6 +26,23 @@ export default function AdminLayout() {
 
   if (loading) return <div className="login">Loading…</div>
   if (!session) return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
+  if (error) {
+    return (
+      <div className="login">
+        <div className="login__card">
+          <Logo to="/" />
+          <h1>Can't reach the database</h1>
+          <p className="notice">{error}</p>
+          <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>
+            Try again
+          </button>
+          <button type="button" className="btn btn--ghost" onClick={() => supabase?.auth.signOut()}>
+            Sign out
+          </button>
+        </div>
+      </div>
+    )
+  }
   if (!isAdmin) {
     return (
       <div className="login">
