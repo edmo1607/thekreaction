@@ -22,3 +22,31 @@ export function embedUrl(url: string | null | undefined): string | null {
   }
   return null
 }
+
+/** YouTube video id from a watch / shorts / youtu.be / embed URL, or null. */
+export function youtubeId(url: string | null | undefined): string | null {
+  if (!url) return null
+  try {
+    const u = new URL(url)
+    const host = u.hostname.replace(/^www\.|^m\./, '')
+    if (host === 'youtu.be') return u.pathname.slice(1) || null
+    if (host === 'youtube.com') {
+      const m = u.pathname.match(/^\/(?:shorts|embed)\/([^/]+)/)
+      return m ? m[1] : u.searchParams.get('v')
+    }
+  } catch {
+    return null
+  }
+  return null
+}
+
+/** True for YouTube Shorts links, which are vertical (9:16). */
+export function isVerticalVideo(url: string | null | undefined): boolean {
+  return !!url && /youtube\.com\/shorts\//.test(url)
+}
+
+/** YouTube's own thumbnail for a video (always exists), or null for other hosts. */
+export function youtubeThumb(url: string | null | undefined): string | null {
+  const id = youtubeId(url)
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null
+}

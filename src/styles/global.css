@@ -941,6 +941,16 @@ button {
   border: 0;
 }
 
+.modal__media--vertical {
+  aspect-ratio: 9 / 16;
+  max-height: 72vh;
+  margin: 0 auto;
+}
+
+.modal__box:has(.modal__media--vertical) {
+  width: min(460px, 100%);
+}
+
 .modal__body {
   padding: 24px 28px 28px;
   display: flex;

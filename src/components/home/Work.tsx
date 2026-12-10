@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../Icon'
 import { SERVICES } from '../../content/site'
 import { mediaUrl } from '../../lib/supabase'
-import { embedUrl } from '../../lib/video'
+import { embedUrl, isVerticalVideo } from '../../lib/video'
+import { CoverImage } from '../CoverImage'
 import type { Category, Project } from '../../lib/types'
 import { useQuote } from './QuoteContext'
 import { reveal } from '../../hooks/useReveal'
@@ -87,7 +88,6 @@ export function Work({ projects, categories, loading }: Props) {
 }
 
 function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
-  const cover = mediaUrl(project.cover_path)
   const clip = mediaUrl(project.video_path)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [hover, setHover] = useState(false)
@@ -111,7 +111,7 @@ function ProjectCard({ project, index, onOpen }: { project: Project; index: numb
     >
       <div className="media">
         {project.categories[0] && <span className="media__badge">{project.categories[0].name}</span>}
-        {cover && <img src={cover} alt="" loading="lazy" />}
+        <CoverImage project={project} />
         {clip && (
           <video
             ref={videoRef}
@@ -160,7 +160,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
         <button ref={closeRef} type="button" className="icon-btn modal__close" aria-label="Close" onClick={onClose}>
           <Icon name="close" size={18} />
         </button>
-        <div className="modal__media">
+        <div className={`modal__media${!clip && isVerticalVideo(project.video_url) ? ' modal__media--vertical' : ''}`}>
           {clip ? (
             <video src={clip} poster={cover ?? undefined} controls autoPlay playsInline />
           ) : embed ? (
@@ -210,3 +210,4 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
     </div>
   )
 }
+

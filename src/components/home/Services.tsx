@@ -1,6 +1,6 @@
 import { Icon } from '../Icon'
 import { SERVICES } from '../../content/site'
-import { mediaUrl } from '../../lib/supabase'
+import { CoverImage } from '../CoverImage'
 import type { Project } from '../../lib/types'
 import { useQuote } from './QuoteContext'
 import { reveal } from '../../hooks/useReveal'
@@ -9,8 +9,9 @@ export function Services({ projects }: { projects: Project[] }) {
   const { serviceId, setServiceId, setFilter, scrollTo, startQuote, findPackage } = useQuote()
   const svc = SERVICES.find((s) => s.id === serviceId) ?? SERVICES[0]
   const svcPkg = svc.pkg === 'custom' ? undefined : findPackage(svc.pkg)
-  const sample = projects.find((p) => p.cover_path && p.categories.some((c) => c.slug === svc.filter))
-  const cover = mediaUrl(sample?.cover_path)
+  const sample = projects.find(
+    (p) => (p.cover_path || p.video_url) && p.categories.some((c) => c.slug === svc.filter),
+  )
 
   return (
     <section className="wrap services" id="services">
@@ -44,8 +45,8 @@ export function Services({ projects }: { projects: Project[] }) {
         >
           <div key={`m-${svc.id}`} className="media svc-wipe" style={{ aspectRatio: '16 / 9' }}>
             <span className="media__badge media__badge--red">{svc.name}</span>
-            {cover ? (
-              <img src={cover} alt={sample?.title ?? svc.name} loading="lazy" />
+            {sample ? (
+              <CoverImage key={sample.id} project={sample} alt={sample.title} />
             ) : (
               <span className="media__placeholder">{svc.name} sample</span>
             )}

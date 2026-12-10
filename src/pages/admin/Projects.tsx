@@ -3,7 +3,7 @@ import { Icon } from '../../components/Icon'
 import { DropZone } from '../../components/admin/DropZone'
 import { useAsync } from '../../hooks/useAsync'
 import { deleteProject, fetchAllProjects, fetchCategories, saveProject } from '../../lib/api'
-import { mediaUrl } from '../../lib/supabase'
+import { CoverImage } from '../../components/CoverImage'
 import type { Project, ProjectStatus } from '../../lib/types'
 
 interface Draft {
@@ -163,7 +163,6 @@ export default function Projects() {
               </p>
             )}
             {list.map((p) => {
-              const thumb = mediaUrl(p.cover_path)
               return (
                 <button
                   key={p.id}
@@ -172,7 +171,9 @@ export default function Projects() {
                   aria-current={draft.id === p.id}
                   onClick={() => select(p)}
                 >
-                  <span className="prow__thumb">{thumb ? <img src={thumb} alt="" /> : <Icon name="play" size={14} />}</span>
+                  <span className="prow__thumb">
+                    {p.cover_path || p.video_url ? <CoverImage project={p} /> : <Icon name="play" size={14} />}
+                  </span>
                   <span className="prow__text">
                     <span className="prow__title">
                       {p.featured && <span title="Featured">★ </span>}
