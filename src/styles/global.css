@@ -568,6 +568,10 @@ button {
   justify-content: center;
 }
 
+.reel--video {
+  aspect-ratio: 16 / 9;
+}
+
 .reel video,
 .reel iframe {
   position: absolute;
@@ -911,7 +915,8 @@ button {
 
 .modal__box {
   position: relative;
-  width: min(960px, 100%);
+  /* as large as the screen allows: wider players get higher YouTube quality */
+  width: min(1280px, 100%, calc((100vh - 220px) * 16 / 9));
   max-height: calc(100vh - 48px);
   overflow: auto;
   background: var(--surface);
@@ -936,14 +941,41 @@ button {
   border: 0;
 }
 
-.modal__media--vertical {
-  aspect-ratio: 9 / 16;
-  max-height: 72vh;
-  margin: 0 auto;
+.modal__box--vertical {
+  width: auto;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(280px, 360px);
+  align-items: start;
 }
 
-.modal__box:has(.modal__media--vertical) {
-  width: min(460px, 100%);
+.modal__box--vertical .modal__title {
+  padding-right: 44px;
+}
+
+.modal__box--vertical .modal__media {
+  height: min(calc(100vh - 48px), 960px);
+  aspect-ratio: 9 / 16;
+}
+
+@media (max-width: 760px) {
+  .modal {
+    padding: 12px;
+  }
+  .modal__box,
+  .modal__box--vertical {
+    width: 100%;
+    max-height: calc(100vh - 24px);
+  }
+  .modal__box--vertical {
+    display: block;
+  }
+  .modal__box--vertical .modal__media {
+    height: auto;
+    width: 100%;
+    max-height: calc(100vh - 200px);
+    margin: 0 auto;
+  }
 }
 
 .modal__body {
@@ -1557,7 +1589,7 @@ textarea.input {
     flex: 0 0 auto;
   }
 
-  .reel {
+  .reel:not(.reel--video) {
     aspect-ratio: 4 / 5;
   }
 
