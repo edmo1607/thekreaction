@@ -1684,3 +1684,9 @@ textarea.input {
     transition: none !important;
   }
 }
+
+/* YouTube's thumbnail of a Short is 4:3 with the 9:16 picture in the middle:
+   scale it so the side bars fall outside the card (scale, not transform, so hover zoom still works) */
+img.yt-vertical {
+  scale: 1.4;
+}
