@@ -2,6 +2,8 @@ export interface EmbedOptions {
   autoplay?: boolean
   muted?: boolean
   loop?: boolean
+  /** No player UI at all: just the picture (for the showreel) */
+  background?: boolean
 }
 
 /**
@@ -24,6 +26,12 @@ export function embedUrl(url: string | null | undefined, opts: EmbedOptions = {}
     const q = new URLSearchParams({ rel: '0', playsinline: '1', modestbranding: '1' })
     if (opts.autoplay) q.set('autoplay', '1')
     if (opts.muted) q.set('mute', '1')
+    if (opts.background) {
+      q.set('controls', '0')
+      q.set('disablekb', '1')
+      q.set('fs', '0')
+      q.set('iv_load_policy', '3')
+    }
     if (opts.loop) {
       q.set('loop', '1')
       q.set('playlist', ytId) // YouTube only loops a single video when it is its own playlist
@@ -43,6 +51,11 @@ export function embedUrl(url: string | null | undefined, opts: EmbedOptions = {}
     if (opts.autoplay) q.set('autoplay', '1')
     if (opts.muted) q.set('muted', '1')
     if (opts.loop) q.set('loop', '1')
+    if (opts.background) {
+      // background=1 hides every control (Vimeo Plus and up); controls=0 is the fallback
+      q.set('background', '1')
+      q.set('controls', '0')
+    }
     return `https://player.vimeo.com/video/${id}?${q}`
   }
   return null
