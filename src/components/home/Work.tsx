@@ -136,6 +136,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
   const { startQuote } = useQuote()
   const closeRef = useRef<HTMLButtonElement>(null)
+  const [showMore, setShowMore] = useState(false)
   const clip = mediaUrl(project.video_path)
   const cover = mediaUrl(project.cover_path)
   const embed = embedUrl(project.video_url, { autoplay: true })
@@ -169,25 +170,36 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
           ) : null}
         </div>
         <div className="modal__body">
-          <h3 className="modal__title" id="modal-title">
-            {project.title}
-          </h3>
-          {(project.client || project.song) && (
-            <div className="modal__meta">
-              {[project.client, project.song && `Music: ${project.song}`].filter(Boolean).join(' · ')}
-            </div>
-          )}
-          {project.categories.length > 0 && (
-            <div className="tags">
-              {project.categories.map((c) => (
-                <span key={c.id} className="tag">
-                  {c.name}
-                </span>
-              ))}
-            </div>
-          )}
-          {project.description && <p style={{ margin: 0, color: 'var(--text-2)' }}>{project.description}</p>}
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 8 }}>
+          <div className="modal__info">
+            <h3 className="modal__title" id="modal-title" title={project.title}>
+              {project.title}
+            </h3>
+            {(project.client || project.song) && (
+              <div className="modal__meta">
+                {[project.client, project.song && `Music: ${project.song}`].filter(Boolean).join(' · ')}
+              </div>
+            )}
+            {project.categories.length > 0 && (
+              <div className="tags">
+                {project.categories.map((c) => (
+                  <span key={c.id} className="tag">
+                    {c.name}
+                  </span>
+                ))}
+              </div>
+            )}
+            {project.description && (
+              <p className={`modal__desc${showMore ? ' is-open' : ''}`}>
+                {project.description}
+                {project.description.length > 160 && (
+                  <button type="button" className="modal__more" onClick={() => setShowMore((v) => !v)}>
+                    {showMore ? 'Less' : 'More'}
+                  </button>
+                )}
+              </p>
+            )}
+          </div>
+          <div className="modal__actions">
             <button
               type="button"
               className="btn btn--primary"
