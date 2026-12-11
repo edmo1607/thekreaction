@@ -933,7 +933,7 @@ button {
 .modal__box {
   position: relative;
   /* as large as the screen allows: wider players get higher YouTube quality */
-  width: min(1280px, 100%, calc((100vh - 220px) * 16 / 9));
+  width: min(1280px, 100%, calc((100vh - 280px) * 16 / 9));
   max-height: calc(100vh - 48px);
   overflow: auto;
   background: var(--surface);
@@ -996,16 +996,88 @@ button {
 }
 
 .modal__body {
-  padding: 24px 28px 28px;
+  padding: 20px 28px 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.modal__info {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+}
+
+.modal__actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .modal__title {
-  font-size: 24px;
+  font-size: 22px;
+  line-height: 1.25;
   font-weight: 600;
   margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.modal__desc {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.modal__desc.is-open {
+  display: block;
+}
+
+.modal__more {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* vertical videos: info column beside the player, button under the text */
+.modal__box--vertical .modal__body {
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal__box--vertical .modal__title,
+.modal__box--vertical .modal__desc {
+  -webkit-line-clamp: 6;
+}
+
+@media (max-width: 760px) {
+  .modal__body {
+    flex-direction: column;
+    padding: 18px 18px 20px;
+    gap: 14px;
+  }
+  .modal__title {
+    font-size: 20px;
+    -webkit-line-clamp: 3;
+  }
+  .modal__actions,
+  .modal__actions .btn {
+    width: 100%;
+  }
 }
 
 .modal__meta {
