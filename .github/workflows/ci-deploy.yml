@@ -61,6 +61,30 @@ jobs:
           local-dir: ./dist/
           server-dir: ${{ secrets.FTP_SERVER_DIR || './public_html/' }}
 
+  deploy-thekreaction:
+    name: Deploy to thekreaction.com (FTP)
+    needs: build
+    # Second production host: the HostGator account where thekreaction.com is the main domain.
+    # Turn on with the repository variable TKR_DEPLOY_ENABLED = true once the TKR_FTP_* secrets exist.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.TKR_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Upload over FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.TKR_FTP_SERVER }}
+          username: ${{ secrets.TKR_FTP_USERNAME }}
+          password: ${{ secrets.TKR_FTP_PASSWORD }}
+          protocol: ftps
+          security: ${{ vars.FTP_SECURITY || 'strict' }}
+          local-dir: ./dist/
+          server-dir: ./
+
   deploy-staging:
     name: Deploy to staging (FTP)
     needs: build
