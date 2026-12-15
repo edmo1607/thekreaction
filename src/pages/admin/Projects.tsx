@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { DropZone } from '../../components/admin/DropZone'
 import { useAsync } from '../../hooks/useAsync'
@@ -61,15 +61,35 @@ export default function Projects() {
   const categories = useAsync(fetchCategories)
   const [draft, setDraft] = useState<Draft>(EMPTY)
   const [query, setQuery] = useState('')
+  const [catFilter, setCatFilter] = useState('all')
+  const editorRef = useRef<HTMLElement>(null)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const all = projects.data ?? []
-    return q ? all.filter((p) => `${p.title} ${p.client ?? ''}`.toLowerCase().includes(q)) : all
-  }, [projects.data, query])
+    return (projects.data ?? [])
+      .filter((p) => !q || `${p.title} ${p.client ?? ''}`.toLowerCase().includes(q))
+      .filter((p) =>
+        catFilter === 'all' ? true : catFilter === 'none' ? p.categories.length === 0 : p.categories.some((c) => c.id === catFilter),
+      )
+      .map((p, i) => ({ p, i }))
+      .sort((a, b) => Number(b.p.status === 'published') - Number(a.p.status === 'published') || a.i - b.i)
+      .map(({ p }) => p)
+  }, [projects.data, query, catFilter])
+
+  const catCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    let none = 0
+    for (const p of projects.data ?? []) {
+      if (p.categories.length === 0) none++
+      for (const c of p.categories) counts.set(c.id, (counts.get(c.id) ?? 0) + 1)
+    }
+    return { counts, none }
+  }, [projects.data])
+
+  const liveCount = list.filter((p) => p.status === 'published').length
 
   function set<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((d) => ({ ...d, [key]: value }))
@@ -80,6 +100,12 @@ export default function Projects() {
     setDraft(p ? toDraft(p) : EMPTY)
     setNotice('')
     setError('')
+    // bring the editor's top into view when you pick a project far down the list
+    const el = editorRef.current
+    if (el) {
+      const top = el.getBoundingClientRect().top
+      if (top < 0 || top > window.innerHeight - 120) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
   }
 
   function toggleCategory(id: string) {
@@ -155,11 +181,30 @@ export default function Projects() {
             <span className="sr-only">Search projects</span>
             <input type="search" placeholder="Search projects" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
+          <div className="plist__filters">
+            <label className="select">
+              <span className="sr-only">Filter by category</span>
+              <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
+                <option value="all">All categories ({projects.data?.length ?? 0})</option>
+                {(categories.data ?? []).map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({catCounts.counts.get(c.id) ?? 0})
+                  </option>
+                ))}
+                {catCounts.none > 0 && <option value="none">No category ({catCounts.none})</option>}
+              </select>
+            </label>
+            {projects.data && (
+              <span className="plist__count">
+                {liveCount} live · {list.length - liveCount} draft
+              </span>
+            )}
+          </div>
           <div className="plist">
             {projects.loading && !projects.data && <p className="prow__meta">Loading…</p>}
             {projects.data && list.length === 0 && (
               <p className="prow__meta" style={{ padding: 8 }}>
-                {query ? 'No matches.' : 'No projects yet — create your first one.'}
+                {query || catFilter !== 'all' ? 'No matches.' : 'No projects yet — create your first one.'}
               </p>
             )}
             {list.map((p) => {
@@ -192,7 +237,7 @@ export default function Projects() {
           </div>
         </section>
 
-        <section className="panel editor" aria-label="Project editor">
+        <section ref={editorRef} className="panel editor" aria-label="Project editor">
           <div className="editor__top">
             <h2>{draft.id ? 'Edit project' : 'New project'}</h2>
             {notice && (
