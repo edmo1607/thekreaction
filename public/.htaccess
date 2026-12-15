@@ -3,6 +3,13 @@
   RewriteEngine On
   RewriteBase /
 
+  # Leave SSL certificate checks (AutoSSL) alone
+  RewriteRule ^\.well-known/ - [L]
+
+  # www.thekreaction.com -> thekreaction.com
+  RewriteCond %{HTTP_HOST} ^www\.thekreaction\.com$ [NC]
+  RewriteRule ^ https://thekreaction.com%{REQUEST_URI} [L,R=301]
+
   # Force HTTPS
   RewriteCond %{HTTPS} !=on
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
