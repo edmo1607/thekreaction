@@ -4,6 +4,7 @@ import { DropZone } from '../../components/admin/DropZone'
 import { useAsync } from '../../hooks/useAsync'
 import { deleteProject, fetchAllProjects, fetchCategories, saveProject } from '../../lib/api'
 import { CoverImage } from '../../components/CoverImage'
+import { youtubeId } from '../../lib/video'
 import type { Project, ProjectStatus } from '../../lib/types'
 
 interface Draft {
@@ -115,7 +116,11 @@ export default function Projects() {
   async function save(status: ProjectStatus) {
     setError('')
     if (!draft.title.trim()) return setError('Add a title first.')
-    if (status === 'published' && !draft.cover_path) return setError('Add a cover image before publishing.')
+    // A cover is only required for new projects that have no YouTube link to take a thumbnail from.
+    // Existing projects (e.g. imported from YouTube) can be updated without one.
+    const hasYoutubeThumb = draft.videoMode === 'link' && !!youtubeId(draft.video_url)
+    if (status === 'published' && !draft.cover_path && !draft.id && !hasYoutubeThumb)
+      return setError('Add a cover image (or a YouTube link) before publishing.')
     setSaving(true)
     try {
       const id = await saveProject(draft.id, {
